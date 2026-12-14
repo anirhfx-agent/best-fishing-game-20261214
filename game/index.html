@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dawnwater — a fishing day</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <canvas id="scene" width="1440" height="900"></canvas>
+
+  <header id="hud">
+    <div class="brand">
+      <span class="brand-mark">◉</span>
+      <div>
+        <h1>DAWNWATER</h1>
+        <p id="hud-sub">Millpond · Day 1</p>
+      </div>
+    </div>
+    <div class="hud-stats">
+      <div class="stat"><label>Coins</label><strong id="hud-coins">0</strong></div>
+      <div class="stat"><label>Day</label><strong id="hud-day">1</strong></div>
+      <div class="stat"><label>Clock</label><strong id="hud-clock">06:00</strong></div>
+      <div class="stat"><label>Bait</label><strong id="hud-bait">Worm ×12</strong></div>
+      <div class="stat wide"><label>Goal — earn 2,500 coins</label>
+        <div class="goalbar"><div id="goal-fill"></div></div>
+      </div>
+    </div>
+    <nav class="hud-btns">
+      <button id="btn-shop" title="Shop (B)">Shop</button>
+      <button id="btn-log" title="Catch log (L)">Log</button>
+      <button id="btn-help" title="Help (H)">?</button>
+      <button id="btn-sound" title="Sound (M)">♪</button>
+    </nav>
+  </header>
+
+  <div id="locations" role="tablist" aria-label="Fishing spots"></div>
+
+  <div id="prompt"></div>
+  <div id="toast"></div>
+
+  <div id="power-wrap" class="hidden">
+    <label>CAST POWER</label>
+    <div id="power-track"><div id="power-fill"></div><div id="power-sweet"></div></div>
+  </div>
+
+  <div id="reel-wrap" class="hidden">
+    <div class="reel-row">
+      <span class="reel-label">TENSION</span>
+      <div id="tension-track">
+        <div id="tension-safe"></div>
+        <div id="tension-fill"></div>
+      </div>
+      <span id="tension-state">steady</span>
+    </div>
+    <div class="reel-row">
+      <span class="reel-label">DISTANCE</span>
+      <div id="dist-track"><div id="dist-fill"></div></div>
+      <span id="dist-num">0 m</span>
+    </div>
+    <div class="reel-row">
+      <span class="reel-label">FISH</span>
+      <div id="stam-track"><div id="stam-fill"></div></div>
+      <span id="stam-num">fresh</span>
+    </div>
+  </div>
+
+  <section id="catch-card" class="panel hidden" aria-live="polite">
+    <p class="catch-kicker" id="catch-kicker">CAUGHT</p>
+    <canvas id="catch-fish" width="360" height="150"></canvas>
+    <h2 id="catch-name">Perch</h2>
+    <p id="catch-meta">0.4 kg · 28 cm</p>
+    <p id="catch-value">+12 coins</p>
+    <p id="catch-note"></p>
+    <button id="catch-ok" class="primary">Keep fishing</button>
+  </section>
+
+  <section id="shop" class="panel sheet hidden">
+    <div class="sheet-head">
+      <h2>Tackle shop</h2>
+      <span id="shop-coins"></span>
+      <button class="close" data-close="shop" aria-label="Close shop">×</button>
+    </div>
+    <div id="shop-items"></div>
+    <p class="sheet-foot">Upgrades are permanent. Bait is consumed one piece per cast.</p>
+  </section>
+
+  <section id="log" class="panel sheet hidden">
+    <div class="sheet-head">
+      <h2>Catch log</h2>
+      <span id="log-summary"></span>
+      <button class="close" data-close="log" aria-label="Close log">×</button>
+    </div>
+    <div class="log-cols">
+      <div>
+        <h3>Collection</h3>
+        <div id="collection"></div>
+      </div>
+      <div>
+        <h3>Today</h3>
+        <ol id="today-list"></ol>
+        <h3>All-time</h3>
+        <p id="alltime"></p>
+      </div>
+    </div>
+  </section>
+
+  <section id="help" class="panel sheet hidden">
+    <div class="sheet-head">
+      <h2>How to fish</h2>
+      <button class="close" data-close="help" aria-label="Close help">×</button>
+    </div>
+    <ol class="help-list">
+      <li><strong>Aim</strong> with the mouse or ← →. The ring on the water is where your bait will land — deeper, darker water holds bigger fish.</li>
+      <li><strong>Hold</strong> mouse / touch / Space to charge the cast, <strong>release</strong> to throw. Landing in the golden band of the power meter is a perfect cast: fish bite sooner.</li>
+      <li><strong>Wait</strong> for the bobber. Small dips are nibbles — ignore them. When it plunges and <strong>!</strong> flashes, click or press Space at once to hook.</li>
+      <li><strong>Reel</strong> by holding mouse / touch / Space; let go to ease off. Keep tension in the green: too slack and the fish spits the hook, too tight and the line snaps. A tired fish (stamina bar empty) comes in fast.</li>
+      <li>Every cast moves the clock. At dusk the day ends and your catch is tallied. Earn <strong>2,500 coins</strong> in total to become Master Angler — then keep fishing for the legendary ones.</li>
+      <li>Keys: <kbd>1</kbd>–<kbd>3</kbd> spots · <kbd>B</kbd> shop · <kbd>L</kbd> log · <kbd>H</kbd> help · <kbd>M</kbd> sound · <kbd>Esc</kbd> close panel.</li>
+    </ol>
+  </section>
+
+  <section id="dayend" class="panel sheet hidden">
+    <div class="sheet-head"><h2 id="dayend-title">Day 1 — dusk</h2></div>
+    <div id="dayend-body"></div>
+    <button id="dayend-ok" class="primary">Start the next day</button>
+  </section>
+
+  <section id="title" class="hidden">
+    <div class="title-card">
+      <p class="title-kicker">A FISHING DAY</p>
+      <h1>DAWNWATER</h1>
+      <p class="title-sub">Cast at first light. Mind the tension. Fill the log before dusk.</p>
+      <button id="title-start" class="primary big">Start fishing</button>
+      <p class="title-keys">Mouse or touch · Space to cast, hook and reel · H for help</p>
+    </div>
+  </section>
+</div>
+<script src="game.js"></script>
+</body>
+</html>
